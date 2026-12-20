@@ -15,6 +15,7 @@ const MIN_SPAWN_DISTANCE := 280.0
 var wave_index := 1
 var current_wave_data: WaveData
 var spawned_enemies: Array[Enemy] = []
+var spawn_generation := 0
 
 
 func find_wave_data() -> WaveData:
@@ -24,6 +25,7 @@ func find_wave_data() -> WaveData:
 	return null
 
 func start_wave() -> void:
+	spawn_generation += 1
 	current_wave_data = find_wave_data()
 	if not current_wave_data:
 		printerr("No valid wave.")
@@ -78,6 +80,7 @@ func _player_position() -> Vector2:
 
 
 func spawn_enemy() -> void:
+	var requested_generation := spawn_generation
 	var enemy_scene := current_wave_data.get_random_unit_scene() as PackedScene
 	if enemy_scene:
 		var spawn_pos := get_random_spawn_position()
@@ -87,6 +90,8 @@ func spawn_enemy() -> void:
 		spawn_anim.global_position = spawn_pos
 		await spawn_anim.anim_player.animation_finished
 		spawn_anim.queue_free()
+		if requested_generation != spawn_generation or not is_wave_running():
+			return
 		
 		var enemy_instance := enemy_scene.instantiate() as Enemy
 		enemy_instance.global_position = spawn_pos
@@ -128,6 +133,7 @@ func is_final_wave() -> bool:
 
 
 func stop_wave() -> void:
+	spawn_generation += 1
 	spawn_timer.paused = false
 	wave_timer.paused = false
 	spawn_timer.stop()

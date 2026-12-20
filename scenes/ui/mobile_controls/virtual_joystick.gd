@@ -1,5 +1,5 @@
 extends Control
-class_name VirtualJoystick
+class_name MobileVirtualJoystick
 
 signal vector_changed(vector: Vector2)
 
@@ -34,10 +34,13 @@ func _ready() -> void:
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_RESIZED and not _pressing:
 		_reset_visual()
+	elif what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_APPLICATION_PAUSED or what == NOTIFICATION_EXIT_TREE:
+		release()
 	elif what == NOTIFICATION_VISIBILITY_CHANGED and not is_visible_in_tree():
 		release()
 
 
+## 清除指针所有权及模拟移动；暂停、失焦和移除控件时均可重复调用。
 func release() -> void:
 	_pressing = false
 	_pointer_id = NONE_ID
@@ -47,6 +50,10 @@ func release() -> void:
 
 func _gui_input(event: InputEvent) -> void:
 	if event is InputEventScreenTouch:
+		if event.canceled:
+			if event.index == _pointer_id:
+				release()
+			return
 		if event.pressed:
 			if _pointer_id == MOUSE_ID:
 				_pointer_id = event.index
@@ -84,7 +91,7 @@ func _gui_input(event: InputEvent) -> void:
 func _input(event: InputEvent) -> void:
 	if not _pressing:
 		return
-	if event is InputEventScreenTouch and not event.pressed and event.index == _pointer_id:
+	if event is InputEventScreenTouch and (not event.pressed or event.canceled) and event.index == _pointer_id:
 		release()
 		get_viewport().set_input_as_handled()
 		return
@@ -134,7 +141,7 @@ func _drag_local(local_pos: Vector2) -> void:
 	if strength < deadzone:
 		output = Vector2.ZERO
 	else:
-		var adjusted := (strength - deadzone) / (1.0 - deadzone)
+		var adjusted := (strength - deadzone) / maxf(1.0 - deadzone, 0.001)
 		output = delta.normalized() * clampf(adjusted, 0.0, 1.0)
 	queue_redraw()
 	vector_changed.emit(output)

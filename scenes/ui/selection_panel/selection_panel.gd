@@ -13,10 +13,12 @@ signal on_selection_completed
 @onready var player_name: Label = %PlayerName
 @onready var player_title: Label = %PlayerTitle
 @onready var player_description: RichTextLabel = %PlayerDescription
-@onready var continue_button: Button = $MarginContainer/VBoxContainer/Control/ContinueButtom
-@onready var selection_hint: Label = %SelectionHint
+
+var continue_button: Button
+var selection_hint: Label
 
 func _ready() -> void:
+	_bind_slot_controls()
 	for child in player_container.get_children(): child.queue_free()
 	for child in weapon_container.get_children(): child.queue_free()
 	
@@ -24,6 +26,7 @@ func _ready() -> void:
 	load_players()
 	load_weapons()
 	_update_continue_button()
+	_sync_slot_visibility()
 
 
 func load_players() -> void:
@@ -70,12 +73,33 @@ func _on_weapon_selected(weapon: ItemWeapon) -> void:
 	_update_continue_button()
 
 
+func _bind_slot_controls() -> void:
+	var parent_ui := get_parent()
+	if parent_ui == null:
+		return
+	var slot := parent_ui.get_node_or_null("TopRightSlot")
+	if slot == null:
+		return
+	continue_button = slot.get_node_or_null("ContinueButtom") as Button
+	selection_hint = slot.get_node_or_null("SelectionHint") as Label
+	if not visibility_changed.is_connected(_sync_slot_visibility):
+		visibility_changed.connect(_sync_slot_visibility)
+
+
+func _sync_slot_visibility() -> void:
+	if continue_button:
+		continue_button.visible = visible
+	_update_continue_button()
+
+
 func _update_continue_button() -> void:
+	if continue_button == null or selection_hint == null:
+		return
 	var player_selected := Global.main_player_selected != null
 	var weapon_selected := Global.main_weapon_selected != null
 	continue_button.disabled = not SelectionRules.is_ready_to_continue(player_selected, weapon_selected)
 	selection_hint.text = SelectionRules.continue_hint(player_selected, weapon_selected)
-	selection_hint.visible = not SelectionRules.is_ready_to_continue(player_selected, weapon_selected)
+	selection_hint.visible = visible and not SelectionRules.is_ready_to_continue(player_selected, weapon_selected)
 
 
 func _on_continue_buttom_pressed() -> void:

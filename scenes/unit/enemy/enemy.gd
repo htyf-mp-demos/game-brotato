@@ -1,6 +1,8 @@
 extends Unit
 class_name Enemy
 
+const MIN_FLOCK_DISTANCE_SQUARED := 1.0
+
 @export var flock_push := 20.0
 
 @onready var vision_area: Area2D = $VisionArea
@@ -31,10 +33,17 @@ func get_move_direction() -> Vector2:
 	var direction := global_position.direction_to(Global.player.global_position)
 	for area: Node2D in vision_area.get_overlapping_areas():
 		if area != self and area.is_inside_tree():
-			var vector := global_position - area.global_position
-			direction += flock_push * vector.normalized() / vector.length()
+			var offset := global_position - area.global_position
+			direction += flock_repulsion(offset, flock_push)
 	
-	return direction
+	return direction.normalized()
+
+
+static func flock_repulsion(offset: Vector2, push: float) -> Vector2:
+	var distance_squared := offset.length_squared()
+	if distance_squared < MIN_FLOCK_DISTANCE_SQUARED:
+		return Vector2.ZERO
+	return offset.normalized() * push / sqrt(distance_squared)
 
 
 func update_rotation() -> void:

@@ -123,3 +123,47 @@ func test_pause_button_size_unchanged() -> void:
 		assert_eq(button.custom_minimum_size.y, 96.0)
 		assert_eq(button.modulate.a, 1.0)
 	arena.free()
+
+
+func test_focus_loss_releases_stick_and_pointer_owner() -> void:
+	var stick = load("res://scenes/ui/mobile_controls/virtual_joystick.gd").new()
+	stick._pressing = true
+	stick._pointer_id = 3
+	stick.output = Vector2.RIGHT
+	stick.notification(Node.NOTIFICATION_APPLICATION_FOCUS_OUT)
+	assert_eq(stick.output, Vector2.ZERO)
+	assert_eq(stick._pointer_id, stick.NONE_ID)
+	assert_false(stick._pressing)
+	stick.free()
+
+
+func test_canceled_touch_releases_only_its_owner() -> void:
+	var stick = load("res://scenes/ui/mobile_controls/virtual_joystick.gd").new()
+	stick._pressing = true
+	stick._pointer_id = 3
+	stick.output = Vector2.RIGHT
+	var event := InputEventScreenTouch.new()
+	event.index = 4
+	event.canceled = true
+	event.pressed = true
+	stick._gui_input(event)
+	assert_eq(stick.output, Vector2.RIGHT)
+	event.index = 3
+	stick._gui_input(event)
+	assert_eq(stick.output, Vector2.ZERO)
+	assert_eq(stick._pointer_id, stick.NONE_ID)
+	stick.free()
+
+
+func test_release_controls_clears_queued_dash() -> void:
+	var controls = load("res://scenes/ui/mobile_controls/mobile_controls.tscn").instantiate()
+	var previous_vector: Vector2 = Global.joystick_vector
+	var previous_dash: bool = Global.dash_just_pressed
+	Global.joystick_vector = Vector2.RIGHT
+	Global.dash_just_pressed = true
+	controls.release_input()
+	assert_eq(Global.joystick_vector, Vector2.ZERO)
+	assert_false(Global.dash_just_pressed)
+	controls.free()
+	Global.joystick_vector = previous_vector
+	Global.dash_just_pressed = previous_dash

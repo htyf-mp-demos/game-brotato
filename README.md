@@ -1,6 +1,6 @@
 # 土豆兄弟
 
-Godot 4.5 横屏生存射击小游戏，可在编辑器直接运行，也可通过红糖云服 CLI（`htyf`）打包或真机调试。
+Godot 4.7 横屏生存射击小游戏，可在编辑器直接运行，也可通过红糖云服 CLI（`htyf`）打包或真机调试。
 
 主场景：`res://scenes/arena/arena.tscn`  
 小程序配置：根目录 `app.json`（`htyf` 字段）
@@ -9,7 +9,7 @@ Godot 4.5 横屏生存射击小游戏，可在编辑器直接运行，也可通�
 
 ## 环境要求
 
-- [Godot 4.5](https://godotengine.org/download)（与 `project.godot` 的 `config/features` 一致）
+- [Godot 4.7](https://godotengine.org/download)（与 `project.godot` 的 `config/features` 一致）
 - Node.js >= 16.20.0（仅打包 / 真机调试需要）
 - 真机调试时：电脑已安装依赖，手机已安装红糖云服 App，且手机与电脑在同一局域网（或已配置端口转发）
 
@@ -17,7 +17,7 @@ Godot 4.5 横屏生存射击小游戏，可在编辑器直接运行，也可通�
 
 ## 正常使用（编辑器开发）
 
-1. 用 Godot 4.5 打开本仓库根目录（识别到 `project.godot` 即可）。
+1. 用 Godot 4.7 打开本仓库根目录（识别到 `project.godot` 即可）。
 2. 首次打开会导入资源，等导入完成。
 3. 按 **F5**（或点击运行）启动游戏。
 4. 必须同时选择角色和武器后，才能点 Continue 进入战斗。
@@ -146,3 +146,22 @@ npx @htyf-mp/cli --help
 - 编辑器：F5 后能选角、进战斗、WASD 移动、空格冲刺。
 - 触屏 / 真机：左半屏摇杆移动，右下角冲刺；中文 UI 正常显示。
 - `npm run htyf`：能打开 CLI 菜单；真机调试能出二维码，App 扫码后能进游戏。
+
+
+## 迁移回归（Godot 4.7）
+
+本项目已按 4.7 调整版本声明，并将自定义摇杆命名为 `MobileVirtualJoystick`，避免与引擎原生类重名。安全区只消费 SDK 的根视口坐标，不再推算宿主窗口。
+
+```bash
+/Applications/Godot.app/Contents/MacOS/Godot --headless --path . --script res://tests/run_migration_checks.gd
+/Applications/Godot.app/Contents/MacOS/Godot --headless --path . --script res://tests/run_capsule_alignment.gd
+/Applications/Godot.app/Contents/MacOS/Godot --headless --path . --export-pack Android /tmp/brotato-migration.pck
+```
+
+新版 HTYF CLI 支持非交互构建；先执行 `htyf --help` 确认已提供 `build` 子命令，再执行：
+
+```bash
+htyf build --non-interactive --project . --platform android --godot-bin /Applications/Godot.app/Contents/MacOS/Godot --godot-preset Android
+```
+
+当前安装包未必提供这些子命令，本轮验证的本地 CLI 入口是 `~/code/hty/apps/htyf-cli/packages/cli/src/index.mjs`。本轮仅导出和启动 PCK，没有上传或发布。范围、结果与待验收项见 `docs/htyf-migration-checklist.md` 和 `docs/htyf-migration-gaps.md`。

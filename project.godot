@@ -12,13 +12,16 @@ config_version=5
 
 config/name="土豆兄弟"
 run/main_scene="uid://bjhraywhhpn3h"
-config/features=PackedStringArray("4.5", "Mobile")
+config/features=PackedStringArray("4.7", "Mobile")
 config/icon="res://icon.svg"
 
 [autoload]
+MiniGameSDK="*res://addons/godot_mini_game/MiniGameSDK.gd"
 
+HtyfSdk="*res://_HTYF_SDK/htyf_sdk.tscn"
 Global="*res://autoloads/global.gd"
 SoundManager="*res://autoloads/sound_manager.tscn"
+SafeArea="*res://autoloads/safe_area.gd"
 _mcp_game_helper="*res://addons/godot_ai/runtime/game_helper.gd"
 
 [display]

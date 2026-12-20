@@ -161,3 +161,4 @@
 | 2026-08-21 | 展示名改「土豆兄弟」、选角提示、真机勾暂停壳：见 `docs/ship-ready.md` |
 | 2026-08-21 | 战斗摇杆更透、波次描边：见 `docs/combat-hud.md` |
 | 2026-08-21 | 商店真机居中已过：见 `docs/shop-center.md` |
+| 2026-08-21 | 胶囊安全区：见 `docs/capsule-safe-area.md` |
