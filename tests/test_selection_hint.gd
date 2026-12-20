@@ -47,13 +47,16 @@ func test_hint_hides_when_player_and_weapon_selected() -> void:
 
 
 func test_selection_panel_has_hint_near_continue() -> void:
-	var packed: PackedScene = load("res://scenes/ui/selection_panel/selection_panel.tscn")
-	assert_true(packed != null, "selection panel scene should load")
+	var packed: PackedScene = load("res://scenes/arena/arena.tscn")
+	assert_true(packed != null, "arena scene should load")
 	if packed == null:
 		return
-	var panel: Node = packed.instantiate()
-	var hint: Label = panel.get_node_or_null("%SelectionHint")
-	assert_true(hint != null, "selection panel should have %SelectionHint")
+	var arena: Node = packed.instantiate()
+	var hint: Label = arena.get_node_or_null("%SelectionHint")
+	var slot: Control = arena.get_node_or_null("%TopRightSlot")
+	assert_true(hint != null, "arena should have %SelectionHint")
 	if hint != null:
 		assert_eq(hint.text, "请选择角色和武器")
-	panel.free()
+		if slot != null:
+			assert_true(hint.get_parent() == slot, "hint should live in the top-right slot")
+	arena.free()

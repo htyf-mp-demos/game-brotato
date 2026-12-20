@@ -25,14 +25,13 @@ func test_host_background_is_paused_or_focus_out() -> void:
 	assert_true(rules.is_host_background_event(2017))
 
 
-func test_arena_instances_host_sdk() -> void:
+func test_arena_uses_htyf_sdk_autoload() -> void:
 	var packed: PackedScene = load("res://scenes/arena/arena.tscn")
 	assert_true(packed != null, "arena scene should load")
 	if packed == null:
 		return
 	var arena: Node = packed.instantiate()
-	var sdk: Node = arena.get_node_or_null("HTYF-SDK")
-	assert_true(sdk != null, "arena should instance HTYF-SDK for host lifecycle")
-	if sdk != null:
-		assert_true(sdk.get_script() != null, "HTYF-SDK should have the SDK script")
+	assert_true(arena.get_node_or_null("HTYF-SDK") == null, "arena should not instance a second SDK; HtyfSdk is the autoload")
+	assert_true(HtyfSdk != null, "HtyfSdk autoload should exist")
+	assert_true(HtyfSdk.has_method("get_menu_button_bounding_client_rect_sync"), "HtyfSdk should expose sync menu rect")
 	arena.free()

@@ -19,9 +19,9 @@ class_name Arena
 @onready var pause_button: Button = %PauseButton
 @onready var pause_panel: PausePanel = %PausePanel
 @onready var music_player: AudioStreamPlayer = $MusicPlayer
-@onready var host_sdk: _HtyfSdk = $"HTYF-SDK"
 
 var gold_list: Array[Coins]
+var _stop_capsule_watch := Callable()
 
 func _ready() -> void:
 	Global.on_create_block_text.connect(_on_create_block_text)
@@ -35,6 +35,7 @@ func _ready() -> void:
 	_refresh_pause_button()
 	_apply_bgm()
 	_bind_host_lifecycle()
+	_bind_host_layout()
 
 
 func _process(delta: float) -> void:
@@ -236,6 +237,9 @@ func open_combat_pause() -> void:
 	):
 		return
 	Global.game_paused = true
+	var controls := find_child("MobileControls", true, false)
+	if controls != null:
+		controls.release_input()
 	spawner.set_combat_clock_paused(true)
 	pause_panel.show()
 	pause_panel.set_abandon_confirming(false)
@@ -278,9 +282,46 @@ func _apply_bgm() -> void:
 
 
 func _bind_host_lifecycle() -> void:
-	if host_sdk == null:
+	var sdk := _htyf_sdk()
+	if sdk == null:
 		return
-	host_sdk.set_host_lifecycle_callback(_on_host_lifecycle)
+	sdk.set_host_lifecycle_callback(_on_host_lifecycle)
+
+
+func _request_menu_button_rect() -> void:
+	var sdk := _htyf_sdk()
+	if sdk == null:
+		SafeArea.last_raw = "HtyfSdk missing"
+		return
+	var result: Dictionary = sdk.get_menu_button_rect_for_viewport()
+	SafeArea.apply_viewport_result(result)
+
+
+func _bind_host_layout() -> void:
+	var sdk := _htyf_sdk()
+	if sdk == null:
+		SafeArea.last_raw = "HtyfSdk missing"
+		return
+	if _stop_capsule_watch.is_valid():
+		_stop_capsule_watch.call()
+	_stop_capsule_watch = sdk.watch_menu_button_rect(SafeArea.apply_viewport_result)
+
+
+func _exit_tree() -> void:
+	if _stop_capsule_watch.is_valid():
+		_stop_capsule_watch.call()
+
+
+func _htyf_sdk() -> Node:
+	if HtyfSdk != null:
+		return HtyfSdk
+	var tree := get_tree()
+	if tree == null:
+		return null
+	var sdk := tree.root.get_node_or_null("HtyfSdk")
+	if sdk != null:
+		return sdk
+	return tree.root.find_child("HtyfSdk", true, false)
 
 
 func _on_host_lifecycle(what: int) -> void:

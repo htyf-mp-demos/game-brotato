@@ -1,9 +1,11 @@
 extends Control
 class_name MobileControls
 
+const JoystickControl = preload("res://scenes/ui/mobile_controls/virtual_joystick.gd")
+
 @export var preview_in_editor := true
 
-@onready var joystick: VirtualJoystick = $VirtualJoystick
+@onready var joystick: JoystickControl = $VirtualJoystick
 @onready var dash_button: Button = $DashButton
 
 
@@ -40,8 +42,7 @@ func _apply_visibility(show_controls: bool) -> void:
 	if show_controls:
 		joystick.hud_blockers = _sibling_hud_blockers()
 		return
-	joystick.release()
-	Global.joystick_vector = Vector2.ZERO
+	release_input()
 
 
 func _on_joystick_vector_changed(vector: Vector2) -> void:
@@ -50,13 +51,14 @@ func _on_joystick_vector_changed(vector: Vector2) -> void:
 
 
 func _on_dash_gui_input(event: InputEvent) -> void:
-	if event is InputEventScreenTouch and event.pressed:
+	if event is InputEventScreenTouch and event.pressed and not event.canceled:
 		_on_dash_button_down()
 		dash_button.accept_event()
 
 
 func _on_dash_button_down() -> void:
-	Global.dash_just_pressed = true
+	if is_visible_in_tree() and not Global.game_paused:
+		Global.dash_just_pressed = true
 
 
 func _sibling_hud_blockers() -> Array[Control]:
@@ -69,3 +71,18 @@ func _sibling_hud_blockers() -> Array[Control]:
 		if node is Control:
 			result.append(node)
 	return result
+
+
+## 同步释放移动和待消费冲刺，避免暂停恢复或切场景后继承旧输入。
+func release_input() -> void:
+	if is_instance_valid(joystick):
+		joystick.release()
+	Global.joystick_vector = Vector2.ZERO
+	Global.dash_just_pressed = false
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_APPLICATION_PAUSED or what == NOTIFICATION_EXIT_TREE:
+		release_input()
+	elif what == NOTIFICATION_VISIBILITY_CHANGED and not is_visible_in_tree():
+		release_input()

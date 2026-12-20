@@ -1,16 +1,21 @@
 {
- "name": "helloworld",
- "version": "1.0.0",
- "main": "index.js",
- "scripts": {
-  "htyf": "htyf",
-  "test": "echo \"Error: no test specified\" && exit 1"
- },
- "author": "",
- "license": "ISC",
- "description": "",
- "dependencies": {
-    "@htyf-mp/cli": "0.5.5",
-    "@htyf-mp/js-sdk": "0.2.20"
+  "name": "helloworld",
+  "version": "1.0.0",
+  "main": "index.js",
+  "scripts": {
+    "htyf": "htyf",
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "export:wechat": "node tools/export-wechat.mjs",
+    "build": "node tools/import-fonts.mjs && htyf build --non-interactive --project ."
+  },
+  "author": "",
+  "license": "ISC",
+  "description": "",
+  "dependencies": {
+    "@htyf-mp/cli": "0.7.20",
+    "@htyf-mp/js-sdk": "0.2.28"
+  },
+  "engines": {
+    "node": ">=22.13.0"
   }
 }
