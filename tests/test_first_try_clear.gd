@@ -148,3 +148,4 @@ func test_spawns_are_not_safe_on_top_of_the_player() -> void:
 	assert_false(spawner.is_safe_spawn_position(Vector2.ZERO, Vector2.ZERO))
 	assert_false(spawner.is_safe_spawn_position(Vector2(100, 0), Vector2.ZERO))
 	assert_true(spawner.is_safe_spawn_position(Vector2(400, 0), Vector2.ZERO))
+	spawner.free()
